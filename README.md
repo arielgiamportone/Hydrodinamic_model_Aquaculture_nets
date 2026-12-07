@@ -1,76 +1,96 @@
-# Diseño Hidrodinámico de Redes de Acuicultura
-### Optimización de Modelos Hidrodinámicos para Redes de Acuicultura
-*Giamportone, Ariel Lujan* 
-*ALG Data&Engineering Solutions*
+<img src="assets/banner.webp" width="100%" alt="Hydrodynamic model for aquaculture nets — how current speed, net solidity, twine diameter and angle drive the load on a fish-farm net"/>
 
-## Introducción
-Este proyecto busca optimizar los modelos hidrodinámicos para redes de acuicultura mediante técnicas de ciencia de datos. La idea es utilizar datos generados sintéticamente para entrenar y evaluar un modelo predictivo que pueda estimar las fuerzas hidrodinámicas sobre diferentes tipos de redes de acuicultura bajo diversas condiciones de flujo.
+<p align="center">
+  <img src="https://img.shields.io/badge/Learning_project-2024-22d3ee?style=for-the-badge&labelColor=0b1120" alt="Learning project, 2024"/>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22d3ee?style=for-the-badge&labelColor=0b1120" alt="MIT license"/></a>
+  <img src="https://img.shields.io/badge/Python-scikit--learn-22d3ee?style=for-the-badge&logo=python&logoColor=white&labelColor=0b1120" alt="Python and scikit-learn"/>
+  <img src="https://img.shields.io/badge/App-Streamlit-22d3ee?style=for-the-badge&logo=streamlit&logoColor=white&labelColor=0b1120" alt="Streamlit app"/>
+</p>
 
-## Objetivo del Proyecto
-Desarrollar un modelo predictivo que estime con precisión las fuerzas hidrodinámicas sobre las redes de acuicultura utilizando datos sintéticos generados con la librería Faker.
+<p align="center"><a href="#english"><b>English</b></a> · <a href="#español"><b>Español</b></a></p>
 
-## Metodología
-1. Generación de Datos Sintéticos
-2. Preprocesamiento de Datos
-3. Análisis Exploratorio de Datos (EDA)
-4. Desarrollo del Modelo
-5. Optimización del Modelo
-6. Implementación y Visualización
+---
 
+## English
 
+Aquaculture cages live under the constant push of currents, and the load on the net depends on how fast the water moves, how much of the net is solid twine (its **solidity**), how thick the twine is and the angle at which the flow hits it. This 2024 learning project walks through a full data-science workflow on that problem (synthetic data, preprocessing, exploratory analysis, a regression model with grid search and an interactive dashboard) and pairs it with a small **Streamlit app** that shows the effect of each variable.
 
-## Funcionalidades del Dashboard
-Para mayor divulgación se realizarón dos versiones del dashboard. La primera en el registro del notebook de jupyter con Dash, y una segunda para el deploy en Straemlit.
+### At a glance
 
-**"Predicción de Fuerzas Hidrodinámicas en Redes de Acuicultura".**
- Un gráfico de dispersión que muestra la relación entre la velocidad de la corriente y la fuerza hidrodinámica, con la posibilidad de filtrar los datos según el ángulo de entrada.
+| | |
+|---|---|
+| **Question** | How do current speed, solidity, twine diameter and angle change the load on an aquaculture net? |
+| **Variables** | Current 0.1–2.0 m/s · solidity 0.1–0.4 · twine 0.5–5 mm · angle 0–90° |
+| **Notebook** | [`aqua_net_hydro.ipynb`](aqua_net_hydro.ipynb): synthetic data → preprocessing → EDA → linear regression → grid search → Dash dashboard |
+| **App** | [`app_hydro.py`](app_hydro.py): Streamlit scatter plot of load against current speed, filtered by angle |
+| **Data** | [`data.csv`](data.csv): 1,000 synthetic rows |
 
-**Componentes Interactivos:**
+### The simplified load model in the app
 
-Gráfico de Dispersión (Scatter Plot): Muestra los datos con las siguientes características:
+The app computes the load with a simplified drag-type relation: **load ∝ v² · solidity · twine diameter · sin(angle)**. Load grows with the square of the current speed, linearly with solidity and twine diameter, and peaks when the flow hits the net square on (90°).
 
-- Eje X: Velocidad de la corriente (en m/s).
-- Eje Y: Fuerza hidrodinámica (en N).
-- Colores: Representan la solidez de la red.
-- Tamaño de los puntos: Representa el diámetro del hilo.
-- Nombre al pasar el ratón: Muestra el ángulo de entrada.
-- Slider de Ángulo (Angle Slider): Permite filtrar los datos mostrados en el gráfico de dispersión según el ángulo de entrada de la corriente. El slider va desde 0° hasta 90°.
+<img src="assets/load-model.webp" width="100%" alt="Charts of relative load against current speed for three solidities, and against angle of attack for three twine diameters"/>
 
-Al interactuar con el gráfico, los usuarios pueden obtener varias conclusiones importantes basadas en los estudios hidrodinámicos y las relaciones exploradas en el artículo. Algunas de las conclusiones clave podrían ser:
+### Read this before reusing it
 
-1. Relación entre Velocidad de la Corriente y Fuerza Hidrodinámica
-Conclusión: A medida que la velocidad de la corriente aumenta, la fuerza hidrodinámica sobre la red de acuicultura también incrementa. Esta relación es crucial para diseñar redes que puedan soportar diferentes velocidades de corriente, garantizando la integridad estructural y la seguridad del cultivo acuícola.
+- **The data are synthetic.** In the notebook the load column is drawn at random, independently of the other variables, so the regression there is a demonstration of the workflow, not a physical model. The app's formula is the part that reflects the physics.
+- **Relative units.** The app's formula omits water density and the drag coefficient, so its values compare scenarios but are not newtons.
+- **Natural next step:** replace the synthetic load with an established net-drag formulation, such as screen or Morison-type models, and validate against flume-tank or field data.
 
-2. Impacto de la Solidez de la Red
-Conclusión: La solidez de la red tiene un impacto significativo en la fuerza hidrodinámica. Redes con mayor solidez (mayor coeficiente de resistencia) tienden a experimentar mayores fuerzas hidrodinámicas para la misma velocidad de corriente. Esto indica que el diseño óptimo de la red debe balancear la solidez con la capacidad de soportar fuerzas hidrodinámicas, optimizando tanto la protección de los peces como la durabilidad de la red.
+### Run it
 
-3. Influencia del Diámetro del Hilo
-Conclusión: El diámetro del hilo también afecta la fuerza hidrodinámica. Hilos más gruesos generan una mayor resistencia al flujo de agua, resultando en mayores fuerzas hidrodinámicas. Este aspecto debe ser considerado al seleccionar el material y diseño del hilo para las redes, asegurando que puedan manejar las condiciones hidrodinámicas esperadas sin comprometer la estabilidad estructural.
+```bash
+pip install -r requirements.txt
+streamlit run app_hydro.py
+```
 
-4. Efecto del Ángulo de Entrada
-Conclusión: El ángulo de entrada del flujo de agua respecto a la red influye en la fuerza hidrodinámica. Diferentes ángulos pueden cambiar la distribución de la fuerza en la red, y los datos interpolados permiten a los diseñadores entender mejor cómo se comportan las fuerzas hidrodinámicas en ángulos no directamente medidos. Esto es esencial para diseñar redes que puedan adaptarse a una variedad de condiciones de flujo en un entorno real.
+The notebook needs `faker`, `scikit-learn`, `seaborn` and `dash` as well.
 
-Implicaciones Prácticas
-Diseño Optimizado de Redes: Los ingenieros pesqueros pueden utilizar estos insights para diseñar redes de acuicultura que maximicen la resistencia a fuerzas hidrodinámicas mientras minimizan el estrés en los materiales.
-Selección de Materiales: La selección de materiales adecuados para las redes, en términos de solidez y diámetro del hilo, puede ser optimizada para diferentes condiciones ambientales.
-Implementación de Ángulos de Instalación: Comprender cómo los diferentes ángulos de entrada afectan la fuerza puede influir en la orientación y colocación de las redes en el entorno acuático, mejorando la eficiencia y seguridad de las operaciones de acuicultura.
-Conclusión General
-Conclusión General: El análisis hidrodinámico es fundamental para el diseño eficiente y seguro de redes de acuicultura. Los modelos matemáticos y gráficos interactivos proporcionan a los ingenieros pesqueros herramientas valiosas para tomar decisiones informadas sobre el diseño y la implementación de redes, mejorando así la sostenibilidad y rentabilidad de las operaciones acuícolas.Al interactuar con el gráfico, los usuarios pueden obtener varias conclusiones importantes basadas en los estudios hidrodinámicos y las relaciones exploradas en el artículo. Algunas de las conclusiones clave podrían ser:
+### Related work
 
-1. Relación entre Velocidad de la Corriente y Fuerza Hidrodinámica
-Conclusión: A medida que la velocidad de la corriente aumenta, la fuerza hidrodinámica sobre la red de acuicultura también incrementa. Esta relación es crucial para diseñar redes que puedan soportar diferentes velocidades de corriente, garantizando la integridad estructural y la seguridad del cultivo acuícola.
+- [Trawl net model in Advanced Excel](https://github.com/arielgiamportone/Trawl_net_model_in_Advanced_Excel) and [trawl-design-lab](https://github.com/arielgiamportone/trawl-design-lab): net drag and sizing for trawls
+- Portfolio: [arielgiamportone.github.io](https://arielgiamportone.github.io/en/)
 
-2. Impacto de la Solidez de la Red
-Conclusión: La solidez de la red tiene un impacto significativo en la fuerza hidrodinámica. Redes con mayor solidez (mayor coeficiente de resistencia) tienden a experimentar mayores fuerzas hidrodinámicas para la misma velocidad de corriente. Esto indica que el diseño óptimo de la red debe balancear la solidez con la capacidad de soportar fuerzas hidrodinámicas, optimizando tanto la protección de los peces como la durabilidad de la red.
+---
 
-3. Influencia del Diámetro del Hilo
-Conclusión: El diámetro del hilo también afecta la fuerza hidrodinámica. Hilos más gruesos generan una mayor resistencia al flujo de agua, resultando en mayores fuerzas hidrodinámicas. Este aspecto debe ser considerado al seleccionar el material y diseño del hilo para las redes, asegurando que puedan manejar las condiciones hidrodinámicas esperadas sin comprometer la estabilidad estructural.
+## Español
 
-4. Efecto del Ángulo de Entrada
-Conclusión: El ángulo de entrada del flujo de agua respecto a la red influye en la fuerza hidrodinámica. Diferentes ángulos pueden cambiar la distribución de la fuerza en la red, y los datos interpolados permiten a los diseñadores entender mejor cómo se comportan las fuerzas hidrodinámicas en ángulos no directamente medidos. Esto es esencial para diseñar redes que puedan adaptarse a una variedad de condiciones de flujo en un entorno real.
+Las jaulas de acuicultura soportan el empuje constante de las corrientes, y la carga sobre la red depende de la velocidad del agua, de cuánto de la red es hilo (su **solidez**), del grosor del hilo y del ángulo con el que llega el flujo. Este proyecto de aprendizaje de 2024 recorre un flujo completo de ciencia de datos sobre ese problema (datos sintéticos, preprocesamiento, análisis exploratorio, un modelo de regresión con búsqueda de hiperparámetros y un dashboard interactivo) y lo acompaña con una pequeña **app de Streamlit** que muestra el efecto de cada variable.
 
-## Implicaciones Prácticas
-**Diseño Optimizado de Redes**: Los ingenieros pesqueros pueden utilizar estos insights para diseñar redes de acuicultura que maximicen la resistencia a fuerzas hidrodinámicas mientras minimizan el estrés en los materiales.
-**Selección de Materiales**: La selección de materiales adecuados para las redes, en términos de solidez y diámetro del hilo, puede ser optimizada para diferentes condiciones ambientales.
-**Implementación de Ángulos de Instalación**: Comprender cómo los diferentes ángulos de entrada afectan la fuerza puede influir en la orientación y colocación de las redes en el entorno acuático, mejorando la eficiencia y seguridad de las operaciones de acuicultura.
-**Conclusión General**: El análisis hidrodinámico es fundamental para el diseño eficiente y seguro de redes de acuicultura. Los modelos matemáticos y gráficos interactivos proporcionan a los ingenieros pesqueros herramientas valiosas para tomar decisiones informadas sobre el diseño y la implementación de redes, mejorando así la sostenibilidad y rentabilidad de las operaciones acuícolas.
+### En síntesis
+
+| | |
+|---|---|
+| **Pregunta** | ¿Cómo cambian la velocidad de la corriente, la solidez, el diámetro del hilo y el ángulo la carga sobre una red de acuicultura? |
+| **Variables** | Corriente 0,1–2,0 m/s · solidez 0,1–0,4 · hilo 0,5–5 mm · ángulo 0–90° |
+| **Notebook** | [`aqua_net_hydro.ipynb`](aqua_net_hydro.ipynb): datos sintéticos → preprocesamiento → EDA → regresión lineal → grid search → dashboard en Dash |
+| **App** | [`app_hydro.py`](app_hydro.py): gráfico de dispersión de la carga según la velocidad, filtrado por ángulo, en Streamlit |
+| **Datos** | [`data.csv`](data.csv): 1.000 filas sintéticas |
+
+### El modelo de carga simplificado de la app
+
+La app calcula la carga con una relación simplificada de tipo arrastre: **carga ∝ v² · solidez · diámetro del hilo · sen(ángulo)**. La carga crece con el cuadrado de la velocidad, de forma lineal con la solidez y el diámetro del hilo, y es máxima cuando el flujo llega de frente a la red (90°). Las gráficas son las de la sección en inglés.
+
+### Antes de reutilizarlo
+
+- **Los datos son sintéticos.** En el notebook la columna de carga se genera al azar, sin relación con las demás variables, así que la regresión muestra el flujo de trabajo y no un modelo físico. La parte que refleja la física es la fórmula de la app.
+- **Unidades relativas.** La fórmula de la app omite la densidad del agua y el coeficiente de arrastre: sirve para comparar escenarios, pero sus valores no son newtons.
+- **Siguiente paso natural:** reemplazar la carga sintética por una formulación establecida de arrastre de redes, como los modelos de pantalla o de tipo Morison, y validarla con datos de canal de ensayo o de campo.
+
+### Ejecutarlo
+
+```bash
+pip install -r requirements.txt
+streamlit run app_hydro.py
+```
+
+El notebook necesita además `faker`, `scikit-learn`, `seaborn` y `dash`.
+
+### Trabajos relacionados
+
+- [Trawl net model in Advanced Excel](https://github.com/arielgiamportone/Trawl_net_model_in_Advanced_Excel) y [trawl-design-lab](https://github.com/arielgiamportone/trawl-design-lab): resistencia y dimensionamiento de redes de arrastre
+- Portfolio: [arielgiamportone.github.io](https://arielgiamportone.github.io/)
+
+---
+
+<p align="center"><sub>Ariel Luján Giamportone · <a href="https://arielgiamportone.github.io">arielgiamportone.github.io</a> · <a href="https://orcid.org/0009-0000-1607-9743">ORCID</a></sub></p>

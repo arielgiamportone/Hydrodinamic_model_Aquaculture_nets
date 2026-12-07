@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: >-
+  Si usás este trabajo, citalo con estos metadatos.
+  If you use this work, please cite it using these metadata.
+type: software
+title: "Hydrodynamic model for aquaculture nets (learning project)"
+abstract: >-
+  Data-science workflow and Streamlit app exploring how current speed, net solidity, twine diameter and angle
+  of attack drive the load on aquaculture nets, with synthetic data and a simplified drag-type relation.
+authors:
+  - family-names: Giamportone
+    given-names: Ariel Luján
+    orcid: "https://orcid.org/0009-0000-1607-9743"
+license: MIT
+date-released: "2024-06-28"
+repository-code: "https://github.com/arielgiamportone/Hydrodinamic_model_Aquaculture_nets"
+keywords:
+  - "aquaculture"
+  - "net hydrodynamics"
+  - "python"
+  - "streamlit"
